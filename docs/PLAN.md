@@ -1,4 +1,4 @@
-# Atoll — research, design and plan
+# Archipelago — research, design and plan
 
 *Written 2026-12-18 against Omarchy 4.6.1, Quickshell 0.3.2, Hyprland 0.56.2.*
 
@@ -52,7 +52,7 @@ bar at all.
 Challenged assumptions:
 
 - *"We need many widgets."* No: every widget we write competes with a
-  first-party one that Omarchy maintains. Atoll writes **one** widget
+  first-party one that Omarchy maintains. Archipelago writes **one** widget
   (Pulse) where a real gap exists, and styles all the rest.
 - *"A full custom bar."* Forking 3.5k lines of `Bar.qml` breaks on every
   Omarchy update. Extending it keeps every feature for free.
@@ -65,7 +65,7 @@ Challenged assumptions:
 
 ## 3. Visual concepts
 
-**A. Atoll** (shipped as the default): three floating islands — left,
+**A. Islands** (shipped as the default): three floating islands — left,
 center, right — each a pill with a 1 px hairline and a soft light on its
 top edge. Clearance is identical on every side (`gap`). Islands glide when
 widgets come and go, rise in one by one on start, brighten under the
@@ -100,7 +100,7 @@ color moving from accent to warning to urgent.
 
 It's ambient (no numbers to read), costs nothing to look at, is
 unmistakable in a screen recording, and fits the name. It's configurable
-per island: `atoll tide memory left`, `atoll tide temp center`.
+per island: `archipelago tide memory left`, `archipelago tide temp center`.
 
 Implementation is deliberately cheap: a second `Rectangle` with the
 island's radius and a vertical gradient whose stops sit at the level — no
@@ -117,20 +117,20 @@ Bar.qml                  Stock.Bar subclass (the plugin's "bar" entry)
                           ├── event-driven recompute (slot + ancestor
                           │   geometry signals, coalesced per tick)
                           └── ListModel keyed by island → Island delegates
-atoll/Island.qml         surface + sheen, fused-edge fillets, tide, hairline
-atoll/Presets.js         looks + resolve(config) with range checks
+archipelago/Island.qml         surface + sheen, fused-edge fillets, tide, hairline
+archipelago/Presets.js         looks + resolve(config) with range checks
 widgets/Pulse.qml        optional custom QML module: sparkline + tooltip
-bin/atoll                CLI; writes shell.json via Omarchy's own
+bin/archipelago                CLI; writes shell.json via Omarchy's own
                          omarchy-shell-config `commit` (atomic, normalized)
 ```
 
 Design rules:
 
-- **Never fork.** All behaviour comes from the system bar; Atoll only adds a
+- **Never fork.** All behaviour comes from the system bar; Archipelago only adds a
   layer under it and moves the two side sections in by a few pixels.
-- **Degrade, don't break.** If Atoll can't find slots, there are simply no
+- **Degrade, don't break.** If Archipelago can't find slots, there are simply no
   islands. If the plugin fails to load, Omarchy falls back to its own bar.
-- **One config home.** `bar.atoll` in shell.json; the CLI is sugar.
+- **One config home.** `bar.archipelago` in shell.json; the CLI is sugar.
 
 ## 6. MVP scope (this release, 0.1.0)
 
@@ -138,9 +138,9 @@ Design rules:
 - Five looks + `off`; theme-adaptive; works top/bottom/left/right; multi-monitor.
 - Tide on any island (cpu / memory / temp).
 - Glide, staggered arrival, hover and lit-panel states; respects
-  Omarchy's reduced-motion setting and `atoll motion off`.
+  Omarchy's reduced-motion setting and `archipelago motion off`.
 - Pulse sparkline widget (cpu / memory / temp, tooltip, opens btop).
-- `atoll` CLI: preset, next, list, tide, gap, radius, motion, reset,
+- `archipelago` CLI: preset, next, list, tide, gap, radius, motion, reset,
   pulse, enable, disable, status, uninstall.
 - README with screenshots and GIF.
 
@@ -149,21 +149,21 @@ settings UI, morphing center island.
 
 ## 7. Installation and integration
 
-- Install: `omarchy plugin add https://github.com/atomosdovini/omarchy-atoll --enable --yes`
+- Install: `omarchy plugin add https://github.com/atomosdovini/omarchy-archipelago --enable --yes`
   (native clone + validation + `bar use`, one command, seconds).
-- Optional CLI on PATH: `ln -s ~/.config/omarchy/plugins/io.github.atomosdovini.atoll/bin/atoll ~/.local/bin/atoll`.
-- Uninstall: `atoll uninstall` — or natively `omarchy bar reset && omarchy plugin remove io.github.atomosdovini.atoll`.
-- Non-destructive: Atoll writes only `bar.id` (via Omarchy), `bar.atoll`,
-  and, only if asked, one `atoll-pulse` layout entry. The uninstall removes
+- Optional CLI on PATH: `ln -s ~/.config/omarchy/plugins/io.github.atomosdovini.archipelago/bin/archipelago ~/.local/bin/archipelago`.
+- Uninstall: `archipelago uninstall` — or natively `omarchy bar reset && omarchy plugin remove io.github.atomosdovini.archipelago`.
+- Non-destructive: Archipelago writes only `bar.id` (via Omarchy), `bar.archipelago`,
+  and, only if asked, one `archipelago-pulse` layout entry. The uninstall removes
   exactly those. Layouts, widget settings and themes are never touched.
-- Updates: `omarchy plugin update io.github.atomosdovini.atoll`.
+- Updates: `omarchy plugin update io.github.atomosdovini.archipelago`.
 
 ## 8. Milestones
 
 1. **0.1 Islands** *(done)*: presets, tide, Pulse, CLI, docs.
 2. **0.2 Polish**: per-look shadows where the strip has room; vertical-bar
    tuning; a `theme` look that reads per-theme hints from `shell.toml`
-   (e.g. `[atoll] preset = "notch"`), so theme authors can ship an Atoll look.
+   (e.g. `[archipelago] preset = "notch"`), so theme authors can ship an Archipelago look.
 3. **0.3 Morph**: the center island grows contextual content (now playing
    with art tint, screen-recording timer, agent run in progress) using
    the first-party media / indicator / agents services the full-bar API
@@ -185,7 +185,7 @@ settings UI, morphing center island.
   startup sensor probe.
 - Animations go through `Style.duration()`, so `omarchy toggle animations`
   (reduced motion) turns them off.
-- Compatibility risk: Atoll imports the system bar by absolute path
+- Compatibility risk: Archipelago imports the system bar by absolute path
   (`/usr/share/omarchy`, the packaged location) and relies on
   `moduleSlots`, `thicknessFor`, `displayCutouts`, `panelModeFor`. If a
   future Omarchy renames these, the host falls back to the stock bar —
@@ -201,7 +201,7 @@ settings UI, morphing center island.
   commit SHA; keep `main` on the verified commit, release from tags.
 - Post in the Omarchy Discord `#showcase` and r/omarchy with the GIF and the
   one-line install; tag it "extends the stock bar — every widget still works".
-- Invite theme authors to add an Atoll look to their theme (milestone 2):
-  every theme that ships one advertises Atoll.
+- Invite theme authors to add an Archipelago look to their theme (milestone 2):
+  every theme that ships one advertises Archipelago.
 - Keep the contribution path tiny: a new look is one object in
   `Presets.js` and one line in the README table.

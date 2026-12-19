@@ -1,0 +1,200 @@
+#!/bin/bash
+
+# archipelago — switch Archipelago looks and tides from the terminal.
+#
+# Every change is one key under `bar.archipelago` in ~/.config/omarchy/shell.json,
+# written atomically with Omarchy's own shell-config helper, and picked up
+# live by the running bar.
+
+set -euo pipefail
+
+ID="io.github.atomosdovini.archipelago"
+PRESETS=(islands capsule beads notch hairline off)
+METRICS=(cpu memory temp none)
+
+usage() {
+  cat <<'USAGE'
+Usage: archipelago <command> [args]
+
+Looks
+  archipelago preset [name]          Show the look in use, or switch to one:
+                               islands · capsule · beads · notch · hairline · off
+  archipelago next                   Cycle to the next look
+  archipelago list                   List the looks
+
+Tuning (each overrides one value of the look; "reset" drops the override)
+  archipelago tide <metric> [where]  What an island fills with as it rises:
+                               cpu · memory · temp · none
+                               where: left · center · right (default right)
+  archipelago gap <px|reset>         Space around the islands (0–16)
+  archipelago radius <pill|theme|px|reset>
+                               Corner rounding; "theme" follows Hyprland
+  archipelago motion <on|off>        Glide and arrival animations
+  archipelago reset                  Drop every override, back to the plain look
+
+Widgets
+  archipelago pulse <on|off>         Put the Pulse sparkline (CPU, memory, temp)
+                               on the bar's right section, or take it off
+
+Bar
+  archipelago enable                 Use Archipelago as the bar
+  archipelago disable                Go back to the stock Omarchy bar
+  archipelago status                 Show what is in use
+  archipelago uninstall              Stock bar back, Archipelago's settings and the
+                               plugin removed. Nothing else is touched.
+USAGE
+}
+
+fail() { echo "archipelago: $*" >&2; exit 1; }
+
+[[ -n ${OMARCHY_PATH:-} ]] || OMARCHY_PATH=/usr/share/omarchy
+command -v omarchy-shell-config >/dev/null || fail "this needs Omarchy 4.5 or newer (omarchy-shell-config not found)"
+command -v jq >/dev/null || fail "jq is required"
+# shellcheck disable=SC1090
+source "$(command -v omarchy-shell-config)"
+
+in_list() { local x=$1; shift; for v in "$@"; do [[ $v == "$x" ]] && return 0; done; return 1; }
+
+current() { jq -r "${1} // empty" "$(source_file)" 2>/dev/null || true; }
+
+set_key() { # set_key <jq path under .bar.archipelago> <json value>
+  commit "$NORMALIZE | .bar = (.bar // {}) | .bar.archipelago = ((.bar.archipelago // {}) | if type == \"object\" then . else {} end) | .bar.archipelago$1 = \$v" --argjson v "$2"
+}
+
+del_key() {
+  commit "$NORMALIZE | if (.bar.archipelago | type) == \"object\" then del(.bar.archipelago$1) else . end"
+}
+
+active_bar() { current '.bar.id'; }
+
+ensure_note() {
+  if [[ $(active_bar) != "$ID" ]]; then
+    echo "note: Archipelago is installed but not the bar in use — run 'archipelago enable' to see it."
+  fi
+}
+
+cmd=${1:-}
+shift || true
+
+case $cmd in
+  preset)
+    if (( $# == 0 )); then
+      p=$(current '.bar.archipelago.preset'); echo "${p:-islands}"
+      exit 0
+    fi
+    name=${1,,}
+    in_list "$name" "${PRESETS[@]}" || fail "unknown look '$1' (try: ${PRESETS[*]})"
+    set_key '.preset' "\"$name\""
+    echo "Archipelago look: $name"
+    ensure_note
+    ;;
+  next)
+    now=$(current '.bar.archipelago.preset'); now=${now:-islands}
+    next=islands
+    for i in "${!PRESETS[@]}"; do
+      if [[ ${PRESETS[$i]} == "$now" ]]; then
+        n=$(( (i + 1) % (${#PRESETS[@]} - 1) ))
+        next=${PRESETS[$n]}
+      fi
+    done
+    set_key '.preset' "\"$next\""
+    echo "Archipelago look: $next"
+    ;;
+  list)
+    now=$(current '.bar.archipelago.preset'); now=${now:-islands}
+    while IFS='|' read -r name blurb; do
+      mark="  "; [[ $name == "$now" ]] && mark="● "
+      printf '%s%-9s %s\n' "$mark" "$name" "$blurb"
+    done <<'LIST'
+islands|Three floating islands, one per section
+capsule|One floating capsule, clear of every edge
+beads|Every widget its own pill
+notch|The center hangs from the edge; the sides float
+hairline|Outlines only, nothing filled
+off|The stock Omarchy bar, untouched
+LIST
+    ;;
+  tide)
+    (( $# >= 1 )) || fail "usage: archipelago tide <cpu|memory|temp|none> [left|center|right]"
+    metric=${1,,}; where=${2:-right}
+    [[ $metric == off ]] && metric=none
+    in_list "$metric" "${METRICS[@]}" || fail "unknown metric '$1' (try: ${METRICS[*]})"
+    in_list "$where" left center right || fail "unknown island '$where' (left, center or right)"
+    # A string tide is shorthand for the right island; keep the object form.
+    commit "$NORMALIZE | .bar = (.bar // {}) | .bar.archipelago = ((.bar.archipelago // {}) | if type == \"object\" then . else {} end)
+      | .bar.archipelago.tide = ((.bar.archipelago.tide // {}) | if type == \"object\" then . elif type == \"string\" then {right: .} else {} end)
+      | .bar.archipelago.tide[\$w] = \$m" --arg w "$where" --arg m "$metric"
+    echo "Archipelago tide: $where island fills with $metric"
+    ;;
+  gap)
+    (( $# == 1 )) || fail "usage: archipelago gap <0-16|reset>"
+    if [[ $1 == reset ]]; then del_key '.gap'; echo "Archipelago gap: from the look"; exit 0; fi
+    [[ $1 =~ ^[0-9]+$ ]] && (( $1 <= 16 )) || fail "gap must be a whole number from 0 to 16"
+    set_key '.gap' "$1"; echo "Archipelago gap: ${1}px"
+    ;;
+  radius)
+    (( $# == 1 )) || fail "usage: archipelago radius <pill|theme|px|reset>"
+    case $1 in
+      reset) del_key '.radius'; echo "Archipelago radius: from the look" ;;
+      pill|theme) set_key '.radius' "\"$1\""; echo "Archipelago radius: $1" ;;
+      *) [[ $1 =~ ^[0-9]+$ ]] && (( $1 <= 64 )) || fail "radius must be pill, theme or 0–64"
+         set_key '.radius' "$1"; echo "Archipelago radius: ${1}px" ;;
+    esac
+    ;;
+  motion)
+    case ${1:-} in
+      on) del_key '.motion'; echo "Archipelago motion: on" ;;
+      off) set_key '.motion' false; echo "Archipelago motion: off" ;;
+      *) fail "usage: archipelago motion <on|off>" ;;
+    esac
+    ;;
+  reset)
+    commit "$NORMALIZE | if (.bar.archipelago | type) == \"object\" then .bar.archipelago = ({preset: .bar.archipelago.preset} | with_entries(select(.value != null))) else . end"
+    echo "Archipelago: overrides cleared"
+    ;;
+  pulse)
+    src="~/.config/omarchy/plugins/$ID/widgets/Pulse.qml"
+    case ${1:-} in
+      on)
+        commit "$NORMALIZE | if (.bar | type) != \"object\" then . else
+          (if any(.bar.layout[][]?; .id == \"archipelago-pulse\") then . else
+            .bar.layout.right = ([{id: \"archipelago-pulse\", type: \"qml\", source: \$src}] + .bar.layout.right) end) end" --arg src "$src"
+        echo "Pulse is on the bar (right section). Drag it anywhere."
+        ;;
+      off)
+        commit "$NORMALIZE | if (.bar | type) == \"object\" then .bar.layout |= map_values(map(select(.id != \"archipelago-pulse\"))) else . end"
+        echo "Pulse removed from the bar"
+        ;;
+      *) fail "usage: archipelago pulse <on|off>" ;;
+    esac
+    ;;
+  uninstall)
+    [[ $(active_bar) == "$ID" ]] && omarchy bar reset
+    commit "$NORMALIZE | if (.bar | type) == \"object\" then del(.bar.archipelago) | .bar.layout |= map_values(map(select(.id != \"archipelago-pulse\"))) else . end"
+    link="$HOME/.local/bin/archipelago"
+    if [[ -L $link && $(readlink -f "$link") == *"/$ID/"* ]]; then rm -f "$link"; fi
+    omarchy plugin remove "$ID" --yes
+    echo "Archipelago is gone. Your bar is the stock Omarchy bar again."
+    ;;
+  enable)
+    omarchy bar use "$ID"
+    ;;
+  disable)
+    omarchy bar reset
+    ;;
+  status)
+    bar=$(active_bar)
+    echo "bar:    ${bar:-omarchy.bar}"
+    echo "look:   $(p=$(current '.bar.archipelago.preset'); echo "${p:-islands}")"
+    over=$(jq -c '.bar.archipelago // {} | del(.preset)' "$(source_file)" 2>/dev/null || echo '{}')
+    [[ $over != "{}" ]] && echo "tuning: $over"
+    [[ $bar == "$ID" ]] || echo "(Archipelago is not the bar in use: archipelago enable)"
+    ;;
+  -h|--help|help|"")
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

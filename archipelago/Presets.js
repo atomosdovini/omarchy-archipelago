@@ -1,7 +1,7 @@
 .pragma library
 
-// Atoll looks. A preset is a complete, tuned look; everything in
-// `bar.atoll` of shell.json overrides one key of it.
+// Archipelago looks. A preset is a complete, tuned look; everything in
+// `bar.archipelago` of shell.json overrides one key of it.
 //
 //   layout   islands | capsule | beads | notch | off
 //   gap      space between the islands and the screen edge (px)
@@ -16,8 +16,8 @@
 //   tide     metric each island fills with: { left, center, right }
 //            cpu | memory | temp | none
 var presets = {
-  atoll: {
-    label: "Atoll",
+  islands: {
+    label: "Islands",
     blurb: "Three floating islands, one per section",
     layout: "islands", gap: 4, pad: 7, inset: 0, radius: "pill",
     opaque: 0.94, glassy: 0.58, clear: 0.0,
@@ -65,7 +65,7 @@ var presets = {
   }
 }
 
-var order = ["atoll", "capsule", "beads", "notch", "hairline", "off"]
+var order = ["islands", "capsule", "beads", "notch", "hairline", "off"]
 var metrics = ["cpu", "memory", "temp", "none"]
 
 function clamp(v, lo, hi, fallback) {
@@ -84,9 +84,9 @@ function metric(v, fallback) {
 // shell.json degrades to the preset value rather than a broken bar.
 function resolve(config) {
   var cfg = config && typeof config === "object" ? config : {}
-  var name = String(cfg.preset || "atoll").toLowerCase()
-  var base = presets[name] || presets.atoll
-  if (!presets[name]) name = "atoll"
+  var name = String(cfg.preset || "islands").toLowerCase()
+  var base = presets[name] || presets.islands
+  if (!presets[name]) name = "islands"
 
   var look = {}
   for (var k in base) look[k] = base[k]

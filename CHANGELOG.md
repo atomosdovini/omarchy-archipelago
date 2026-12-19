@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — 2026-12-19
+
+- Renamed from Atoll to **Archipelago**, because another Omarchy plugin already uses the name Atoll. The new plugin ID is `io.github.atomosdovini.archipelago`, the command is `archipelago`, and settings live under `bar.archipelago`.
+- The default look is now called `islands`.
+
 ## 0.1.2 — 2026-12-19
 
 - Pulse qualifies its palette as `Commons.Color`, so Qt 6.12's own `Color` type can't shadow it.
@@ -12,8 +17,8 @@
 
 First release.
 
-- Atoll extends the stock Omarchy bar: every built-in widget, panel and gesture works.
-- Looks: atoll, capsule, beads, notch, hairline (and off).
+- Archipelago extends the stock Omarchy bar: every built-in widget, panel and gesture works.
+- Looks: archipelago, capsule, beads, notch, hairline (and off).
 - Tide: islands fill with CPU, memory or temperature.
 - Pulse: optional sparkline widget.
-- `atoll` CLI: preset, next, list, tide, gap, radius, motion, reset, pulse, enable, disable, status, uninstall.
+- `archipelago` CLI: preset, next, list, tide, gap, radius, motion, reset, pulse, enable, disable, status, uninstall.

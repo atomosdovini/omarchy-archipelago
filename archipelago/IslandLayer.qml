@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// The islands of one bar surface. Atoll puts one of these under the widgets
+// The islands of one bar surface. Archipelago puts one of these under the widgets
 // of each screen's bar strip. It reads where the stock bar actually laid its
 // widgets out (the bar's module slots) and draws the look's islands around
 // them, so whatever the bar does (drag to reorder, a widget appearing, the
@@ -10,15 +10,15 @@ import qs.Commons as Commons
 Item {
   id: shore
 
-  // Set by Atoll at creation.
-  property var atoll: null
+  // Set by Archipelago at creation.
+  property var archipelago: null
   property var window: null
   property var strip: null
 
   anchors.fill: parent
   z: -1
 
-  readonly property var look: atoll ? atoll.look : null
+  readonly property var look: archipelago ? archipelago.look : null
   readonly property bool on: !!look && look.layout !== "off"
   visible: on
 
@@ -26,7 +26,7 @@ Item {
 
   // Material from the stock background cycle (double-click the bar):
   // opaque, glassy (Hyprland blurs what shows through) or clear.
-  readonly property string material: !atoll ? "opaque" : (atoll.transparent ? "clear" : (atoll.glassy ? "glassy" : "opaque"))
+  readonly property string material: !archipelago ? "opaque" : (archipelago.transparent ? "clear" : (archipelago.glassy ? "glassy" : "opaque"))
   readonly property real fillAlpha: !look ? 0 : (material === "clear" ? look.clear : (material === "glassy" ? look.glassy : look.opaque))
   readonly property real borderAlpha: !look ? 0 : (material === "clear" ? Math.max(look.border, look.clearBorder) : look.border)
   readonly property color surfaceColor: {
@@ -92,7 +92,7 @@ Item {
   }
 
   // The stock bar keeps its side sections a fixed distance from the screen
-  // edge; Atoll moves them in so each island keeps `gap` of clearance on
+  // edge; Archipelago moves them in so each island keeps `gap` of clearance on
   // every side, the same as above and below it.
   function placeSideList(list, region) {
     if (!list || !list.anchors) return
@@ -102,7 +102,7 @@ Item {
       else if (look.layout === "beads") m = look.gap + 3
       else m = look.gap + look.pad
     }
-    var vertical = atoll.vertical
+    var vertical = archipelago.vertical
     if (region === "left") {
       if (vertical) { if (list.anchors.topMargin !== m) list.anchors.topMargin = m }
       else if (list.anchors.leftMargin !== m) list.anchors.leftMargin = m
@@ -114,11 +114,11 @@ Item {
 
   // ------------------------------------------------------------- recompute
   function recompute() {
-    if (!atoll || !strip || !window) return
-    var slots = atoll.moduleSlots || []
-    var vertical = atoll.vertical
+    if (!archipelago || !strip || !window) return
+    var slots = archipelago.moduleSlots || []
+    var vertical = archipelago.vertical
     var stripW = strip.width, stripH = strip.height
-    var cross = atoll.barSize
+    var cross = archipelago.barSize
     var thickness = vertical ? stripW : stripH
     var crossStart = Math.round((thickness - cross) / 2)
 
@@ -140,7 +140,7 @@ Item {
       var p = slot.mapToItem(strip, 0, 0)
       var a0 = vertical ? p.y : p.x
       var len = vertical ? slot.height : slot.width
-      var lit = !!atoll.activePopout && slot.activeItem === atoll.activePopout
+      var lit = !!archipelago.activePopout && slot.activeItem === archipelago.activePopout
       var hovered = slot.hovered === true
 
       var g = groups[group]
@@ -197,7 +197,7 @@ Item {
           var s = gg.start - look.pad
           var e = gg.end + look.pad
           if (layout === "notch" && names[n] === "center") {
-            var edge = atoll.position
+            var edge = archipelago.position
             var fusedCross = crossStart + cross
             if (edge === "top" || edge === "left") push("center", s, e, 0, fusedCross, edge, tideFor("center"), gg.lit, gg.hovered)
             else push("center", s, e, crossStart, thickness - crossStart, edge, tideFor("center"), gg.lit, gg.hovered)
@@ -225,7 +225,7 @@ Item {
   }
 
   Connections {
-    target: shore.atoll
+    target: shore.archipelago
     function onModuleSlotsChanged() {
       // Slots are rebuilt when widgets move; forget the ones that are gone.
       shore.hooked = shore.hooked.filter(function(o) { return o !== null && o !== undefined })
@@ -279,12 +279,12 @@ Item {
       introIndex: index
       motion: !!shore.look && shore.look.motion
       fill: shore.surfaceColor
-      foreground: shore.atoll ? shore.atoll.barForeground : "white"
+      foreground: shore.archipelago ? shore.archipelago.barForeground : "white"
       accent: Commons.Color.accent
       borderAlpha: shore.borderAlpha
       sheen: shore.look ? shore.look.sheen : 0
-      tideOn: tideMetric !== "none" && !!shore.atoll
-      tideLevel: tideOn ? shore.atoll.metrics.level(tideMetric) : 0
+      tideOn: tideMetric !== "none" && !!shore.archipelago
+      tideLevel: tideOn ? shore.archipelago.metrics.level(tideMetric) : 0
       tideColor: tideLevel > 0.92 ? Commons.Color.urgent : (tideLevel > 0.8 ? Commons.Color.warning : Commons.Color.accent)
     }
   }

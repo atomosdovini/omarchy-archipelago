@@ -1,14 +1,14 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import "../atoll"
+import "../archipelago"
 
 // Pulse: a CPU sparkline for the bar, with memory and temperature on hover.
 //
-// A standard Omarchy custom QML module, so it works on Atoll and on the
-// stock bar alike. `atoll pulse on` places it; or add by hand:
-//   { "id": "atoll-pulse", "type": "qml",
-//     "source": "~/.config/omarchy/plugins/io.github.atomosdovini.atoll/widgets/Pulse.qml" }
+// A standard Omarchy custom QML module, so it works on Archipelago and on the
+// stock bar alike. `archipelago pulse on` places it; or add by hand:
+//   { "id": "archipelago-pulse", "type": "qml",
+//     "source": "~/.config/omarchy/plugins/io.github.atomosdovini.archipelago/widgets/Pulse.qml" }
 // Left click opens btop; right click cycles the graph: cpu, memory, temp.
 Item {
   id: pulse

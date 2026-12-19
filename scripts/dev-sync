@@ -2,7 +2,7 @@
 # Copy the working tree into the installed plugin folder and reload the bar.
 set -euo pipefail
 src=$(cd "$(dirname "$0")/.." && pwd)
-dst="$HOME/.config/omarchy/plugins/io.github.atomosdovini.atoll"
+dst="$HOME/.config/omarchy/plugins/io.github.atomosdovini.archipelago"
 mkdir -p "$dst"
 rsync -a --delete --exclude .git --exclude docs/media "$src/" "$dst/"
 omarchy-shell shell rescanPlugins >/dev/null
