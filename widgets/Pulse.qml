@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../atoll"
 
 // Pulse: a CPU sparkline for the bar, with memory and temperature on hover.
@@ -27,7 +28,7 @@ Item {
   readonly property color ink: bar ? bar.foreground : "white"
   readonly property color accent: {
     var v = history.length ? history[history.length - 1] : 0
-    return v > 0.92 ? Color.urgent : (v > 0.8 ? Color.warning : Color.accent)
+    return v > 0.92 ? Commons.Color.urgent : (v > 0.8 ? Commons.Color.warning : Commons.Color.accent)
   }
 
   Metrics {

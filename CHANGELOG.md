@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-19
+
+- Pulse qualifies its palette as `Commons.Color`, so Qt 6.12's own `Color` type can't shadow it.
+
 ## 0.1.1 — 2026-12-19
 
 - Islands drop their signal connections when removed, so uninstalling or unplugging a screen logs no warnings.
