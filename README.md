@@ -6,7 +6,9 @@ Atoll turns Omarchy's bar into floating, glassy islands that follow your
 theme, glide as widgets come and go, and slowly fill up as your machine
 works.
 
-It isn't a new bar. Atoll **extends the bar Omarchy ships**, so every
+Atoll is inspired by [SketchyBar](https://github.com/FelixKratz/SketchyBar):
+widgets float as islands and pills instead of sitting on a flat strip. But
+it isn't a new bar. Atoll **extends the bar Omarchy ships**, so every
 built-in widget, panel, gesture and drag-to-reorder keeps working, and
 Omarchy updates keep coming through.
 
@@ -45,7 +47,11 @@ atoll next             # cycle
 atoll list
 ```
 
-Colors come from your Omarchy theme. **Double-click the bar** as usual to
+Colors come from your Omarchy theme, light or dark:
+
+![Atoll on Tokyo Night, Catppuccin, Gruvbox, Rose Pine and Catppuccin Latte](docs/media/themes.png)
+
+**Double-click the bar** as usual to
 cycle its background, which now switches the islands' material: outline,
 frosted glass (Hyprland blurs only behind the islands) or solid.
 
@@ -152,6 +158,12 @@ See [docs/PLAN.md](docs/PLAN.md) for the research and design notes.
 
 A new look is one object in [`atoll/Presets.js`](atoll/Presets.js) and one
 row in the table above. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+Inspired by [SketchyBar](https://github.com/FelixKratz/SketchyBar) by
+Felix Kratz. Screenshots use wallpapers that ship with Omarchy's stock
+themes.
 
 ## License
 
