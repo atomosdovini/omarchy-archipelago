@@ -59,7 +59,7 @@ Item {
   // of the event loop however many of them fire.
   property var hooked: []
 
-  function schedule() { Qt.callLater(shore.recompute) }
+  function schedule() { if (shore) Qt.callLater(shore.recompute) }
 
   function hook(obj) {
     if (!obj || hooked.indexOf(obj) !== -1) return
@@ -67,6 +67,20 @@ Item {
     var sigs = ["xChanged", "yChanged", "widthChanged", "heightChanged", "visibleChanged", "hoveredChanged"]
     for (var i = 0; i < sigs.length; i++)
       if (obj[sigs[i]] && typeof obj[sigs[i]].connect === "function") obj[sigs[i]].connect(shore.schedule)
+  }
+
+  // Hooks outlive nothing: a layer going away (the plugin removed, a
+  // screen unplugged) drops every connection it made.
+  Component.onDestruction: {
+    var sigs = ["xChanged", "yChanged", "widthChanged", "heightChanged", "visibleChanged", "hoveredChanged"]
+    for (var h = 0; h < hooked.length; h++) {
+      var obj = hooked[h]
+      if (!obj) continue
+      for (var i = 0; i < sigs.length; i++) {
+        try { if (obj[sigs[i]]) obj[sigs[i]].disconnect(shore.schedule) } catch (e) {}
+      }
+    }
+    hooked = []
   }
 
   function hookChain(slot) {

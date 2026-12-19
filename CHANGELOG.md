@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-19
+
+- Islands drop their signal connections when removed, so uninstalling or unplugging a screen logs no warnings.
+
 ## 0.1.0 — 2026-12-18
 
 First release.
